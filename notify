@@ -1,3 +1,3 @@
 #!/bin/bash
 
-curl -d "$*" ntfy.sh/hellerud_hard_disco
+curl -d "$*" https://ntfy.sh/hellerud_hard_disco
