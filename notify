@@ -1,3 +1,4 @@
 #!/bin/bash
 
-curl -fsS --max-time 10 -H "Priority: high" -d "$*" ntfy.sh/hellerud_hard_disco
+curl -fsS --max-time 10 -H "Priority: high" -d "$*" https://ntfy.sh/hellerud_hard_disco > /dev/null
+
