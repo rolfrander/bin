@@ -1,4 +1,44 @@
 #!/bin/bash
 
-curl -fsS --max-time 10 -H "Priority: high" -d "$*" https://ntfy.sh/hellerud_hard_disco > /dev/null
+title="Hellerud"
+priority="default"
+url="https://ntfy.sh/hellerud_hard_disco"
 
+usage() {
+    cat <<USAGE
+Usage: ${0##*/} [-t title] [-p priority] [-h] message...
+
+Send a notification via ntfy.
+
+  -t title     notification title (default: $title)
+  -p priority  min, low, default, high, max/urgent, or 1-5 (default: $priority)
+  -h           show this help
+USAGE
+}
+
+while getopts ':t:p:h' opt; do
+    case $opt in
+        t) title=$OPTARG ;;
+        p) priority=$OPTARG ;;
+        h) usage; exit 0 ;;
+        :) echo "Option -$OPTARG requires a value" >&2; usage >&2; exit 2 ;;
+        *) echo "Unknown option: -$OPTARG" >&2; usage >&2; exit 2 ;;
+    esac
+done
+shift $((OPTIND - 1))
+
+case $priority in
+    min|low|default|high|max|urgent|[1-5]) ;;
+    *) echo "Invalid priority: $priority" >&2; exit 2 ;;
+esac
+
+if (( $# == 0 )); then
+    echo "Missing message" >&2
+    usage >&2
+    exit 2
+fi
+
+curl -fsS --max-time 10 \
+    -H "Priority: $priority" \
+    -H "X-Title: $title" \
+    --data-raw "$*" "$url" > /dev/null
